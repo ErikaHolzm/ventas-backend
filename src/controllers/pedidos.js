@@ -298,7 +298,7 @@ export async function reporteDelDia(req, res) {
     });
 
     return res.json({
-      fecha: new Date().toISOString().slice(0, 10),
+      fecha: new Date().toLocaleDateString("en-CA", { timeZone: "America/Montevideo" }),
 
       total_pedidos: Number(totalPedidosRows[0]?.total || 0),
       pedidos_cobrados: Number(cobradosRows[0]?.total || 0),
@@ -366,7 +366,7 @@ export async function resumenDelDia(req, res) {
     });
 
     return res.json({
-      fecha: new Date().toISOString().slice(0, 10),
+      fecha: new Date().toLocaleDateString("en-CA", { timeZone: "America/Montevideo" }),
       ventas: Number(totalPedidos[0]?.total || 0),
       total: Number(ventasCobradas[0]?.total || 0),
       estados: resumenEstados

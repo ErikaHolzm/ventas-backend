@@ -3,6 +3,14 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 
+// Cuentas de prueba de la demo pública: no se pueden editar, desactivar ni cambiar de rol,
+// así la demo sigue funcionando para la próxima persona que la pruebe.
+const CUENTAS_DEMO = [3, 4, 5];
+function esCuentaDemo(id) {
+  return CUENTAS_DEMO.includes(Number(id));
+}
+const MENSAJE_DEMO = "Las cuentas de prueba de la demo no se pueden modificar";
+
 function esContrasenaFuerte(contrasena) {
   // al menos 8 caracteres, una minúscula, una mayúscula y un número
   const patron = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
@@ -94,6 +102,10 @@ export async function crearUsuario(req, res) {
 export async function actualizarUsuario(req, res) {
   try {
     const usuarioId = req.params.id;
+
+    if (esCuentaDemo(usuarioId)) {
+      return res.status(403).json({ mensaje: MENSAJE_DEMO });
+    }
     const { nombre, email, contrasena } = req.body;
 
     if (!nombre && !email && !contrasena) {
@@ -159,6 +171,10 @@ export async function actualizarUsuario(req, res) {
 export async function eliminarUsuario(req, res) {
   try {
     const usuarioId = req.params.id;
+
+    if (esCuentaDemo(usuarioId)) {
+      return res.status(403).json({ mensaje: MENSAJE_DEMO });
+    }
 
     const [result] = await db.query(
       "UPDATE usuarios SET activo = 0 WHERE id = ?",
@@ -238,6 +254,10 @@ export async function loginUsuario(req, res) {
 export async function cambiarRolUsuario(req, res) {
   try {
     const usuarioId = req.params.id;
+
+    if (esCuentaDemo(usuarioId)) {
+      return res.status(403).json({ mensaje: MENSAJE_DEMO });
+    }
     const { rol } = req.body;
 
     const ROLES_VALIDOS = ["admin", "cajero", "empleado", "cocina"];
